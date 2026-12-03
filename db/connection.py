@@ -27,6 +27,10 @@ def get_db_config(include_database: bool = True) -> dict[str, Any]:
     }
     if include_database:
         cfg["database"] = Config.DB_NAME
+    if Config.DB_SSL or Config.DB_SSL_CA:
+        cfg["ssl_disabled"] = False
+        if Config.DB_SSL_CA:
+            cfg["ssl_ca"] = Config.DB_SSL_CA
     return cfg
 
 
