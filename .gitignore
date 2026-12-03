@@ -1,4 +1,4 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
@@ -11,21 +11,26 @@ dist/
 .venv/
 venv/
 env/
+ENV/
 
-# Environment & secrets
+# Environment variables & secrets
 .env
-.env.local
+.env.*
+!.env.example
 *.key
 *.pem
+.my.cnf
 
-# Flask / Testing
+# Flask / Testing / Logs
 instance/
 .pytest_cache/
 .coverage
 htmlcov/
+*.log
 
 # macOS / IDEs
 .DS_Store
 .vscode/
 .idea/
 *.swp
+*.swo
