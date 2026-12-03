@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}LifeLink – Blood Donor Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>LifeLink – Blood Donor Management System</h1>
+    <p class="subtitle">Relational MySQL + Flask coordination platform demonstrating 3NF schema design, ACID transactions, and SQL analytics.</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ url_for('public.search_donors') }}" class="btn btn-primary">Search Donors</a>
+    {% if not current_user %}
+      <a href="{{ url_for('auth.register_donor') }}" class="btn btn-secondary">Register as Donor</a>
+      <a href="{{ url_for('auth.register_recipient') }}" class="btn btn-secondary">Register as Recipient</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="alert {% if db_ok %}alert-success{% else %}alert-warning{% endif %}">
+  <strong>MySQL Status:</strong> {{ db_message }}
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Registered Active Donors</div>
+    <div class="stat-value">{{ totals.total_donors }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Available &amp; Verified Donors</div>
+    <div class="stat-value">{{ totals.available_donors }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Open Blood Requests</div>
+    <div class="stat-value">{{ totals.open_requests }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Recorded Donations</div>
+    <div class="stat-value">{{ totals.total_donations }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="page-header">
+    <div>
+      <h2>Live Blood Group Availability</h2>
+      <p class="subtitle">Computed via <span class="db-tag">LEFT JOIN</span> + <span class="db-tag">GROUP BY</span> + <span class="db-tag">COUNT / SUM</span> across <code>blood_groups</code>, <code>donors</code>, and <code>users</code>.</p>
+    </div>
+    <a href="{{ url_for('public.db_insights') }}" class="btn btn-secondary btn-sm">Open DBMS Insights</a>
+  </div>
+
+  {% if summary %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Blood Group</th>
+            <th>Total Registered Donors</th>
+            <th>Available Now</th>
+            <th>Reference Can Donate To</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in summary %}
+            <tr>
+              <td><strong>{{ row.group_name }}</strong></td>
+              <td>{{ row.total_donors }}</td>
+              <td>
+                {% if row.available_donors > 0 %}
+                  <span class="badge badge-success">{{ row.available_donors }} available</span>
+                {% else %}
+                  <span class="badge badge-neutral">0 available</span>
+                {% endif %}
+              </td>
+              <td>{{ row.can_donate_to }}</td>
+              <td>
+                <a href="{{ url_for('public.search_donors', blood_group_id=row.blood_group_id) }}" class="btn btn-secondary btn-sm">Filter Donors</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="subtitle">Start MySQL Server and run <code>python3 -m db.init_db --seed-demo</code> to populate the 8 blood groups and view live inventory.</p>
+  {% endif %}
+</div>
+{% endblock %}

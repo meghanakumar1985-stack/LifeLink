@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if is_admin_portal %}Admin Login{% else %}Login{% endif %} – LifeLink{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 20px auto;">
+  <h1>{% if is_admin_portal %}Administrator Login{% else %}Account Login{% endif %}</h1>
+  <p class="subtitle">Sign in as a Donor, Recipient, or Administrator.</p>
+
+  <form method="post" action="{% if is_admin_portal %}{{ url_for('auth.login') }}{% else %}{{ url_for('auth.login') }}{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" name="email" required placeholder="you@example.com">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+  </form>
+
+  <p class="subtitle" style="margin-top: 16px;">
+    New to LifeLink?
+    <a href="{{ url_for('auth.register_donor') }}">Register as Donor</a> &middot;
+    <a href="{{ url_for('auth.register_recipient') }}">Register as Recipient</a>
+  </p>
+</div>
+{% endblock %}

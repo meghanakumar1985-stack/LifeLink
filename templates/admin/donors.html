@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Admin: Donor Management – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Donor Management</h1>
+    <p class="subtitle">Verify, activate/deactivate, or safely remove donors (protected by <span class="db-tag">ON DELETE RESTRICT</span> on <code>donations</code>).</p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Admin Requests</a>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('admin.manage_donors') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="blood_group_id">Blood Group</label>
+      <select id="blood_group_id" name="blood_group_id">
+        <option value="">All</option>
+        {% for bg in blood_groups %}
+          <option value="{{ bg.blood_group_id }}" {% if selected_bg == bg.blood_group_id %}selected{% endif %}>{{ bg.group_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="city">City</label>
+      <input id="city" type="text" name="city" value="{{ selected_city }}" placeholder="City">
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('admin.manage_donors') }}" class="btn btn-secondary">Reset</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Donor</th>
+          <th>Group</th>
+          <th>City</th>
+          <th>Donations</th>
+          <th>Verified</th>
+          <th>Account</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in donors %}
+          <tr>
+            <td>#{{ d.donor_id }}</td>
+            <td>
+              <strong>{{ d.full_name }}</strong><br>
+              <span class="subtitle">{{ d.email }} &middot; {{ d.phone }}</span>
+            </td>
+            <td><span class="badge badge-danger">{{ d.blood_group }}</span></td>
+            <td>{{ d.city }}</td>
+            <td>{{ d.total_donations }}</td>
+            <td>
+              {% if d.is_verified %}
+                <span class="badge badge-success">Verified</span>
+              {% else %}
+                <span class="badge badge-warning">Unverified</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if d.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-neutral">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="actions-row">
+                <form class="inline-form" method="post" action="{{ url_for('admin.toggle_donor_verify', donor_id=d.donor_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">{{ 'Unverify' if d.is_verified else 'Verify' }}</button>
+                </form>
+                <form class="inline-form" method="post" action="{{ url_for('admin.toggle_donor_active', donor_id=d.donor_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">{{ 'Deactivate' if d.is_active else 'Activate' }}</button>
+                </form>
+                <form class="inline-form" method="post" action="{{ url_for('admin.delete_donor', donor_id=d.donor_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete this donor? Donors with donation history are blocked by FK integrity.">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No donors found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

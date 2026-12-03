@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Recipient Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Blood Requests</h1>
+    <p class="subtitle">Track status updates logged in <code>blood_requests</code> and <code>request_status</code>.</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ url_for('public.search_donors') }}" class="btn btn-secondary">Search Donors</a>
+    <a href="{{ url_for('recipient.submit_request') }}" class="btn btn-primary">+ Submit Blood Request</a>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value">{{ status_counts.get('Pending', 0) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Approved</div>
+    <div class="stat-value">{{ status_counts.get('Approved', 0) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Fulfilled</div>
+    <div class="stat-value">{{ status_counts.get('Fulfilled', 0) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Cancelled / Rejected</div>
+    <div class="stat-value">{{ status_counts.get('Cancelled', 0) + status_counts.get('Rejected', 0) }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Request ID</th>
+          <th>Patient</th>
+          <th>Blood Group</th>
+          <th>Units</th>
+          <th>Urgency</th>
+          <th>Hospital / City</th>
+          <th>Needed By</th>
+          <th>Status</th>
+          <th>Updates</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests_list %}
+          <tr>
+            <td>#{{ req.request_id }}</td>
+            <td>{{ req.patient_name }}</td>
+            <td><span class="badge badge-danger">{{ req.blood_group }}</span></td>
+            <td>{{ req.units_required }}</td>
+            <td>{{ req.urgency }}</td>
+            <td>{{ req.hospital_name }}, {{ req.city }}</td>
+            <td>{{ req.needed_by_date }}</td>
+            <td>
+              <span class="badge {% if req.current_status == 'Fulfilled' %}badge-success{% elif req.current_status == 'Approved' %}badge-info{% elif req.current_status == 'Pending' %}badge-warning{% else %}badge-neutral{% endif %}">
+                {{ req.current_status }}
+              </span>
+            </td>
+            <td>{{ req.status_updates }}</td>
+            <td><a href="{{ url_for('recipient.track_request', request_id=req.request_id) }}" class="btn btn-secondary btn-sm">Track History</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10">You have not submitted any blood requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Donor Dashboard</h1>
+    <p class="subtitle">Welcome, {{ profile.full_name }} &middot; Blood Group: <strong>{{ profile.blood_group }}</strong> &middot; City: {{ profile.city }}</p>
+  </div>
+  <div class="actions-row">
+    <form class="inline-form" method="post" action="{{ url_for('donor.update_availability') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="is_available" value="{{ 0 if profile.is_available else 1 }}">
+      <button type="submit" class="btn {% if profile.is_available %}btn-secondary{% else %}btn-success{% endif %}">
+        {% if profile.is_available %}Set as Unavailable{% else %}Set as Available{% endif %}
+      </button>
+    </form>
+    <a href="{{ url_for('donor.edit_profile') }}" class="btn btn-secondary">Edit Profile</a>
+    <a href="{{ url_for('donor.donation_history') }}" class="btn btn-primary">Donation History</a>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Availability Status</div>
+    <div class="stat-value">
+      {% if profile.is_available %}
+        <span class="badge badge-success">Available</span>
+      {% else %}
+        <span class="badge badge-neutral">Unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Donations</div>
+    <div class="stat-value">{{ stats.total_donations }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Units Donated</div>
+    <div class="stat-value">{{ stats.total_units }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Last Donation Date</div>
+    <div class="stat-value" style="font-size: 1.15rem;">{{ profile.last_donation_date or 'None recorded' }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Open Requests Matching {{ profile.blood_group }}</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Hospital / City</th>
+            <th>Units</th>
+            <th>Urgency</th>
+            <th>Needed By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in matching_requests %}
+            <tr>
+              <td>{{ r.patient_name }}</td>
+              <td>{{ r.hospital_name }}, {{ r.city }}</td>
+              <td>{{ r.units_required }}</td>
+              <td>
+                <span class="badge {% if r.urgency == 'Critical' %}badge-danger{% elif r.urgency == 'Urgent' %}badge-warning{% else %}badge-info{% endif %}">{{ r.urgency }}</span>
+              </td>
+              <td>{{ r.needed_by_date }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5">No open requests for {{ profile.blood_group }} right now.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recent Donations</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Center</th>
+            <th>Units</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dn in recent_donations %}
+            <tr>
+              <td>{{ dn.donation_date }}</td>
+              <td>{{ dn.donation_center }}</td>
+              <td>{{ dn.units_donated }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3">No donations recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

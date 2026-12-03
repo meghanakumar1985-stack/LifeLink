@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Donation History – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Donation History</h1>
+    <p class="subtitle">Total Donations: <strong>{{ summary.total_count }}</strong> &middot; Total Units: <strong>{{ summary.total_units }}</strong></p>
+  </div>
+  <a href="{{ url_for('donor.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+  <h3>Record a Donation</h3>
+  <p class="subtitle">Inserting a row into <code>donations</code> triggers <span class="db-tag">trg_donations_after_insert</span> to synchronize <code>donors.last_donation_date</code>.</p>
+  <form method="post" action="{{ url_for('donor.donation_history') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="donation_date">Donation Date</label>
+        <input id="donation_date" type="date" name="donation_date" data-default-today="true" required>
+      </div>
+      <div class="form-group">
+        <label for="units_donated">Units (1–2)</label>
+        <input id="units_donated" type="number" name="units_donated" min="1" max="2" value="1" required>
+      </div>
+      <div class="form-group">
+        <label for="donation_center">Donation Center / Blood Bank</label>
+        <input id="donation_center" type="text" name="donation_center" required placeholder="e.g. City Red Cross Blood Bank">
+      </div>
+      <div class="form-group">
+        <label for="remarks">Remarks (optional)</label>
+        <input id="remarks" type="text" name="remarks" maxlength="255">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Donation Record</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>All Recorded Donations</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Units</th>
+          <th>Center</th>
+          <th>Linked Request</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dn in donations %}
+          <tr>
+            <td>#{{ dn.donation_id }}</td>
+            <td>{{ dn.donation_date }}</td>
+            <td>{{ dn.units_donated }}</td>
+            <td>{{ dn.donation_center }}</td>
+            <td>{% if dn.request_id %}#{{ dn.request_id }} ({{ dn.patient_name }}){% else %}Voluntary{% endif %}</td>
+            <td>{{ dn.remarks or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">No donation records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

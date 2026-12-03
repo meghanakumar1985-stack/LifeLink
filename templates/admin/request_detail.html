@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Manage Request #{{ req.request_id }} – Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin: Request #{{ req.request_id }} ({{ req.patient_name }})</h1>
+    <p class="subtitle">Blood Group: <strong>{{ req.blood_group }}</strong> &middot; Units: {{ req.units_required }} &middot; Current Status: <strong>{{ req.current_status }}</strong></p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Admin Requests</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Update Status (ACID Transaction)</h3>
+    <form method="post" action="{{ url_for('admin.update_request_status', request_id=req.request_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="detail">
+      <div class="form-group">
+        <label for="status">New Status</label>
+        <select id="status" name="status" required>
+          {% for s in allowed_statuses %}
+            <option value="{{ s }}" {% if req.current_status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="remarks">Audit Remarks</label>
+        <input id="remarks" type="text" name="remarks" maxlength="255" placeholder="Reason or verification notes">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Status Update</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Record Linked Donation</h3>
+    <form method="post" action="{{ url_for('admin.record_donation') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="request_id" value="{{ req.request_id }}">
+      <div class="form-group">
+        <label for="donor_id">Donor</label>
+        <select id="donor_id" name="donor_id" required>
+          <option value="">Select Verified Donor</option>
+          {% for d in eligible_donors %}
+            <option value="{{ d.donor_id }}">{{ d.full_name }} ({{ d.blood_group }}, {{ d.city }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="donation_date">Donation Date</label>
+          <input id="donation_date" type="date" name="donation_date" data-default-today="true" required>
+        </div>
+        <div class="form-group">
+          <label for="units_donated">Units (1–2)</label>
+          <input id="units_donated" type="number" name="units_donated" min="1" max="2" value="1" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="donation_center">Donation Center</label>
+        <input id="donation_center" type="text" name="donation_center" required value="{{ req.hospital_name }}">
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" name="mark_fulfilled" value="1" checked> Also mark request #{{ req.request_id }} as Fulfilled</label>
+      </div>
+      <button type="submit" class="btn btn-success">Record Donation</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Status Audit History (<code>request_status</code>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Status</th>
+          <th>Changed By</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+          <tr>
+            <td>{{ h.changed_at }}</td>
+            <td><strong>{{ h.status }}</strong></td>
+            <td>{{ h.changed_by_name or 'System' }} ({{ h.changed_by_role or 'system' }})</td>
+            <td>{{ h.remarks or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">No audit entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

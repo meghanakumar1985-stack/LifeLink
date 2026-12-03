@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ title }} – LifeLink{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>{{ code }} – {{ title }}</h1>
+  <p>{{ message }}</p>
+  <a href="{{ url_for('public.index') }}" class="btn btn-primary">Return Home</a>
+</div>
+{% endblock %}

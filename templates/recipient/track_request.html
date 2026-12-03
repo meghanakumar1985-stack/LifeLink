@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Track Request #{{ req.request_id }} – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Request #{{ req.request_id }} – {{ req.patient_name }}</h1>
+    <p class="subtitle">Blood Group: <strong>{{ req.blood_group }}</strong> &middot; Units: {{ req.units_required }} &middot; Current Status: <strong>{{ req.current_status }}</strong></p>
+  </div>
+  <div class="actions-row">
+    {% if req.current_status in ['Pending', 'Approved'] %}
+      <form class="inline-form" method="post" action="{{ url_for('recipient.cancel_request', request_id=req.request_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger btn-sm" data-confirm="Cancel this blood request?">Cancel Request</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('recipient.dashboard') }}" class="btn btn-secondary btn-sm">Back to My Requests</a>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Request Details</h3>
+  <p><strong>Hospital:</strong> {{ req.hospital_name }}, {{ req.city }} &middot; <strong>Urgency:</strong> {{ req.urgency }} &middot; <strong>Needed By:</strong> {{ req.needed_by_date }}</p>
+  <p><strong>Contact Phone:</strong> {{ req.contact_phone }}{% if req.notes %} &middot; <strong>Notes:</strong> {{ req.notes }}{% endif %}</p>
+</div>
+
+<div class="card">
+  <h3>Status Audit History (<code>request_status</code>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Status</th>
+          <th>Updated By</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+          <tr>
+            <td>{{ h.changed_at }}</td>
+            <td><strong>{{ h.status }}</strong></td>
+            <td>{{ h.changed_by_name or 'System' }} ({{ h.changed_by_role or 'system' }})</td>
+            <td>{{ h.remarks or '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">No status history found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

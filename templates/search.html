@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Find Donors – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Search Blood Donors</h1>
+    <p class="subtitle">Parameterized <span class="db-tag">INNER JOIN</span> query using indexed <code>blood_group_id</code>, <code>is_available</code>, and <code>city</code> columns.</p>
+  </div>
+</div>
+
+{% if db_error %}
+  <div class="alert alert-danger">Database error: {{ db_error }}</div>
+{% endif %}
+
+<div class="card">
+  <form method="get" action="{{ url_for('public.search_donors') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="blood_group_id">Blood Group</label>
+      <select id="blood_group_id" name="blood_group_id">
+        <option value="">All Blood Groups</option>
+        {% for bg in blood_groups %}
+          <option value="{{ bg.blood_group_id }}" {% if selected_bg == bg.blood_group_id %}selected{% endif %}>{{ bg.group_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="city">City</label>
+      <input id="city" type="text" name="city" value="{{ selected_city }}" placeholder="e.g. Bengaluru">
+    </div>
+    <div class="form-group">
+      <label for="only_available">Availability</label>
+      <select id="only_available" name="only_available">
+        <option value="1" {% if only_available %}selected{% endif %}>Available Only</option>
+        <option value="0" {% if not only_available %}selected{% endif %}>Include Unavailable</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    <a href="{{ url_for('public.search_donors') }}" class="btn btn-secondary">Reset</a>
+  </form>
+</div>
+
+{% if not current_user %}
+  <div class="alert alert-info">
+    Donor phone numbers are masked for privacy. <a href="{{ url_for('auth.login') }}">Log in</a> to view full contact numbers or submit a blood request.
+  </div>
+{% endif %}
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Donor</th>
+          <th>Blood Group</th>
+          <th>City</th>
+          <th>Age / Gender</th>
+          <th>Status</th>
+          <th>Donations</th>
+          <th>Last Donation</th>
+          <th>Phone</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in donors %}
+          <tr>
+            <td><strong>{{ d.full_name }}</strong></td>
+            <td><span class="badge badge-danger">{{ d.blood_group }}</span></td>
+            <td>{{ d.city }}</td>
+            <td>{{ d.age }} / {{ d.gender }}</td>
+            <td>
+              {% if d.is_available %}
+                <span class="badge badge-success">Available</span>
+              {% else %}
+                <span class="badge badge-neutral">Unavailable</span>
+              {% endif %}
+            </td>
+            <td>{{ d.total_donations }}</td>
+            <td>{{ d.last_donation_date or 'No record' }}</td>
+            <td>{{ d.display_phone }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8">No matching donors found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

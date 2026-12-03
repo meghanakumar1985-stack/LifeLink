@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Admin: Recipient Management – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Recipient Management</h1>
+    <p class="subtitle">Identifies recipients from <code>users.role = 'recipient'</code> and aggregates requests via <span class="db-tag">LEFT JOIN + GROUP BY</span>.</p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Admin Requests</a>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('admin.manage_recipients') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="city">Filter by City</label>
+      <input id="city" type="text" name="city" value="{{ selected_city }}" placeholder="City">
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ url_for('admin.manage_recipients') }}" class="btn btn-secondary">Reset</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Recipient</th>
+          <th>City</th>
+          <th>Total Requests</th>
+          <th>Pending</th>
+          <th>Fulfilled</th>
+          <th>Account</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recipients %}
+          <tr>
+            <td>#{{ r.user_id }}</td>
+            <td>
+              <strong>{{ r.full_name }}</strong><br>
+              <span class="subtitle">{{ r.email }} &middot; {{ r.phone }}</span>
+            </td>
+            <td>{{ r.city }}</td>
+            <td>{{ r.total_requests }}</td>
+            <td>{{ r.pending_requests }}</td>
+            <td>{{ r.fulfilled_requests }}</td>
+            <td>
+              {% if r.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-neutral">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <form class="inline-form" method="post" action="{{ url_for('admin.toggle_recipient_active', user_id=r.user_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary btn-sm">{{ 'Deactivate' if r.is_active else 'Activate' }}</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No recipients found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

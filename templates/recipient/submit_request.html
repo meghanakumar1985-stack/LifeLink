@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Submit Blood Request – LifeLink{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 740px; margin: 0 auto;">
+  <h1>Submit Blood Request</h1>
+  <p class="subtitle">Executes an atomic <span class="db-tag">ACID Transaction</span> inserting into <code>blood_requests</code> and creating the initial <code>request_status</code> audit entry.</p>
+
+  <form method="post" action="{{ url_for('recipient.submit_request') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="patient_name">Patient Name</label>
+        <input id="patient_name" type="text" name="patient_name" required value="{{ form.get('patient_name', '') }}">
+      </div>
+      <div class="form-group">
+        <label for="blood_group_id">Required Blood Group</label>
+        <select id="blood_group_id" name="blood_group_id" required>
+          <option value="">Select Blood Group</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg.blood_group_id }}" {% if form.get('blood_group_id')|string == bg.blood_group_id|string %}selected{% endif %}>{{ bg.group_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="units_required">Units Required (1–10)</label>
+        <input id="units_required" type="number" name="units_required" min="1" max="10" required value="{{ form.get('units_required', '1') }}">
+      </div>
+      <div class="form-group">
+        <label for="urgency">Urgency</label>
+        <select id="urgency" name="urgency" required>
+          {% for u in ['Normal', 'Urgent', 'Critical'] %}
+            <option value="{{ u }}" {% if form.get('urgency') == u %}selected{% endif %}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="hospital_name">Hospital Name</label>
+        <input id="hospital_name" type="text" name="hospital_name" required value="{{ form.get('hospital_name', '') }}">
+      </div>
+      <div class="form-group">
+        <label for="city">City</label>
+        <input id="city" type="text" name="city" required value="{{ form.get('city', '') }}">
+      </div>
+      <div class="form-group">
+        <label for="contact_phone">Contact Phone</label>
+        <input id="contact_phone" type="text" name="contact_phone" required value="{{ form.get('contact_phone', '') }}">
+      </div>
+      <div class="form-group">
+        <label for="needed_by_date">Needed By Date</label>
+        <input id="needed_by_date" type="date" name="needed_by_date" data-default-today="true" required value="{{ form.get('needed_by_date', '') }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="notes">Additional Notes (optional)</label>
+      <input id="notes" type="text" name="notes" maxlength="255" value="{{ form.get('notes', '') }}">
+    </div>
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Submit Request</button>
+      <a href="{{ url_for('recipient.dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

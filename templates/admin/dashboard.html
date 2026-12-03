@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Administrator Dashboard</h1>
+    <p class="subtitle">Manage blood requests, donor records, recipient accounts, and status audit logs.</p>
+  </div>
+  <div class="actions-row">
+    <a href="{{ url_for('admin.manage_donors') }}" class="btn btn-secondary">Manage Donors</a>
+    <a href="{{ url_for('admin.manage_recipients') }}" class="btn btn-secondary">Manage Recipients</a>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Total / Available Donors</div>
+    <div class="stat-value">{{ metrics.total_donors or 0 }} / {{ metrics.available_donors or 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Registered Recipients</div>
+    <div class="stat-value">{{ metrics.total_recipients or 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending / Fulfilled Requests</div>
+    <div class="stat-value">{{ metrics.pending_requests or 0 }} / {{ metrics.fulfilled_requests or 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Units Donated</div>
+    <div class="stat-value">{{ metrics.total_units_donated or 0 }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('admin.dashboard') }}" class="filter-bar">
+    <div class="form-group">
+      <label for="status">Filter Status</label>
+      <select id="status" name="status">
+        <option value="">All Statuses</option>
+        {% for s in allowed_statuses %}
+          <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="urgency">Filter Urgency</label>
+      <select id="urgency" name="urgency">
+        <option value="">All Urgencies</option>
+        {% for u in allowed_urgencies %}
+          <option value="{{ u }}" {% if urgency_filter == u %}selected{% endif %}>{{ u }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Apply Filter</button>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Reset</a>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Blood Requests Queue</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient &amp; Recipient</th>
+          <th>Group / Units</th>
+          <th>Urgency</th>
+          <th>Hospital / City</th>
+          <th>Status</th>
+          <th>Quick Status Update (Transaction)</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests_list %}
+          <tr>
+            <td>#{{ req.request_id }}</td>
+            <td>
+              <strong>{{ req.patient_name }}</strong><br>
+              <span class="subtitle">By {{ req.recipient_name }} ({{ req.recipient_phone }})</span>
+            </td>
+            <td><span class="badge badge-danger">{{ req.blood_group }}</span> &middot; {{ req.units_required }}u</td>
+            <td>{{ req.urgency }}</td>
+            <td>{{ req.hospital_name }}, {{ req.city }}</td>
+            <td><strong>{{ req.current_status }}</strong></td>
+            <td>
+              <form class="actions-row" method="post" action="{{ url_for('admin.update_request_status', request_id=req.request_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status">
+                  {% for s in ['Pending', 'Approved', 'Fulfilled', 'Rejected', 'Cancelled'] %}
+                    <option value="{{ s }}" {% if req.current_status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+              </form>
+            </td>
+            <td><a href="{{ url_for('admin.request_detail', request_id=req.request_id) }}" class="btn btn-secondary btn-sm">Manage</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No blood requests match the selected filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}DBMS Insights – LifeLink{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>DBMS Query &amp; Architecture Insights</h1>
+    <p class="subtitle">Live read-only SQL demonstrations for presentation &amp; viva: <code>GROUP BY</code>, <code>HAVING</code>, Subqueries, and Views.</p>
+  </div>
+</div>
+
+{% if db_error %}
+  <div class="alert alert-danger">Database error: {{ db_error }}</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h3>1. Blood Demand Summary (<span class="db-tag">GROUP BY + HAVING + SUM + AVG</span>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Blood Group</th>
+            <th>Requests</th>
+            <th>Total Units</th>
+            <th>Avg Units</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in demand_summary %}
+            <tr>
+              <td><strong>{{ row.group_name }}</strong></td>
+              <td>{{ row.total_requests }}</td>
+              <td>{{ row.total_units }}</td>
+              <td>{{ row.avg_units }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4">No blood request data recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Donor Activity (<span class="db-tag">Correlated Subquery</span>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Donor</th>
+            <th>Blood Group</th>
+            <th>City</th>
+            <th>Donations</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in top_donors %}
+            <tr>
+              <td>{{ row.full_name }}</td>
+              <td>{{ row.blood_group }}</td>
+              <td>{{ row.city }}</td>
+              <td>{{ row.donation_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4">No donors registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>3. Database View Output (<span class="db-tag">SELECT * FROM v_available_donors</span>)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Donor ID</th>
+          <th>Full Name</th>
+          <th>Blood Group</th>
+          <th>City</th>
+          <th>Available</th>
+          <th>Total Donations</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in view_rows %}
+          <tr>
+            <td>#{{ row.donor_id }}</td>
+            <td>{{ row.full_name }}</td>
+            <td>{{ row.blood_group }}</td>
+            <td>{{ row.city }}</td>
+            <td>{{ 'Yes' if row.is_available else 'No' }}</td>
+            <td>{{ row.total_donations }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">No rows returned from view.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
