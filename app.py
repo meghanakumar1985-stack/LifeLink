@@ -64,4 +64,10 @@ def create_app(test_config: dict | None = None) -> Flask:
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=Config.FLASK_ENV == "development")
+    import os
+
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        debug=Config.FLASK_ENV == "development",
+    )

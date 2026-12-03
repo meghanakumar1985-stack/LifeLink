@@ -73,3 +73,16 @@ LifeLink/
 - [ ] Phase 2: Baseline registration, login, donor search, request submission, and admin tracking
 - [ ] Phase 3: Incremental modules (availability, profile edit, donation history, admin donor/recipient management)
 - [ ] Phase 4: Validation, testing, and academic documentation deliverables
+
+## Deploying (Railway)
+
+1. On [railway.com](https://railway.com), sign in with GitHub → **New Project** → **Deploy from GitHub repo** → pick `LifeLink`.
+2. In the same project click **+ Create** → **Database** → **MySQL**.
+3. Open the LifeLink service → **Variables** and add:
+   - `MYSQL_URL` = `${{MySQL.MYSQL_URL}}` (reference to the database)
+   - `SECRET_KEY` = a long random string
+   - `FLASK_ENV` = `production`
+4. **Settings → Networking → Generate Domain** to get a public URL.
+
+`railway.json` runs `python -m db.init_db` before each deploy (safe to re-run) and starts the app with Gunicorn.
+Other hosts: set `DATABASE_URL`/`MYSQL_URL` or the `DB_*` variables, add `DB_SSL=true` if your MySQL needs TLS, and run `python -m db.init_db` once.

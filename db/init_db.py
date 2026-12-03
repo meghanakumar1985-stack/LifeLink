@@ -11,6 +11,7 @@ from pathlib import Path
 
 from werkzeug.security import generate_password_hash
 
+from config import Config
 from db.connection import get_connection, transaction
 
 DB_DIR = Path(__file__).resolve().parent
@@ -52,9 +53,21 @@ def split_sql_statements(sql_text: str) -> list[str]:
 
 
 def run_sql_file(cursor, path: Path) -> None:
-    """Execute every SQL statement in a .sql file."""
-    sql_text = path.read_text(encoding="utf-8")
+    """Execute every SQL statement in a .sql file.
+
+    The SQL files name the database `lifelink_db`; hosted MySQL services often
+    give you a database with a different name (e.g. `railway`, `defaultdb`), so
+    the name is swapped for Config.DB_NAME. If the account may not create
+    databases, CREATE DATABASE is skipped when the database already exists.
+    """
+    sql_text = path.read_text(encoding="utf-8").replace("lifelink_db", f"`{Config.DB_NAME}`")
     for statement in split_sql_statements(sql_text):
+        if statement.upper().startswith("CREATE DATABASE"):
+            try:
+                cursor.execute(statement)
+            except Exception as exc:  # no CREATE privilege on hosted MySQL
+                print(f"Skipping CREATE DATABASE ({exc}); using existing `{Config.DB_NAME}`.")
+            continue
         cursor.execute(statement)
 
 
