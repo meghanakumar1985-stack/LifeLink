@@ -15,7 +15,9 @@ from utils.security import get_csrf_token, validate_csrf_request
 
 def create_app(test_config: dict | None = None) -> Flask:
     """Create and configure the Flask application."""
-    app = Flask(__name__)
+    # Static files live in public/static so Vercel serves them from its CDN;
+    # Flask still serves the same folder at /static when run locally.
+    app = Flask(__name__, static_folder="public/static", static_url_path="/static")
     app.config.from_object(Config)
     app.permanent_session_lifetime = timedelta(minutes=Config.PERMANENT_SESSION_LIFETIME_MINUTES)
 

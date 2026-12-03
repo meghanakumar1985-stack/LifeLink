@@ -74,15 +74,18 @@ LifeLink/
 - [ ] Phase 3: Incremental modules (availability, profile edit, donation history, admin donor/recipient management)
 - [ ] Phase 4: Validation, testing, and academic documentation deliverables
 
+## Deploying (Vercel + hosted MySQL)
+
+Vercel runs the Flask app (it finds `app` in `app.py`); the MySQL database must be hosted elsewhere (e.g. Railway MySQL or Aiven MySQL), with public connections allowed.
+
+1. Create the hosted MySQL database and copy its connection URL (`mysql://user:password@host:port/database`).
+2. Create the tables once from your own computer: put `MYSQL_URL=...` (and `DB_SSL=true` if the host needs TLS) in `.env`, then run
+   `pip install -r requirements.txt` and `python3 -m db.init_db`.
+3. On [vercel.com](https://vercel.com): **Add New → Project → Import** the `LifeLink` repo (framework preset: Flask/Other, no build settings needed).
+4. Under **Environment Variables** add `MYSQL_URL`, `SECRET_KEY` (long random string), `FLASK_ENV=production`, and `DB_SSL=true` if needed. Deploy.
+
+Static files are in `public/static/` so Vercel serves them from its CDN.
+
 ## Deploying (Railway)
 
-1. On [railway.com](https://railway.com), sign in with GitHub → **New Project** → **Deploy from GitHub repo** → pick `LifeLink`.
-2. In the same project click **+ Create** → **Database** → **MySQL**.
-3. Open the LifeLink service → **Variables** and add:
-   - `MYSQL_URL` = `${{MySQL.MYSQL_URL}}` (reference to the database)
-   - `SECRET_KEY` = a long random string
-   - `FLASK_ENV` = `production`
-4. **Settings → Networking → Generate Domain** to get a public URL.
-
-`railway.json` runs `python -m db.init_db` before each deploy (safe to re-run) and starts the app with Gunicorn.
-Other hosts: set `DATABASE_URL`/`MYSQL_URL` or the `DB_*` variables, add `DB_SSL=true` if your MySQL needs TLS, and run `python -m db.init_db` once.
+Alternatively, `railway.json` and `Procfile` let Railway run both the app and MySQL: deploy the repo, add a MySQL database, set `MYSQL_URL=${{MySQL.MYSQL_URL}}`, `SECRET_KEY`, `FLASK_ENV=production`, and generate a domain. `python -m db.init_db` runs before each deploy.
